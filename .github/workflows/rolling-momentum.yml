@@ -1,0 +1,36 @@
+name: Rolling momentum backtest
+
+on:
+  push:
+    branches:
+      - analysis/rolling-momentum-2026-09
+    paths:
+      - rolling_momentum_analysis.py
+      - .github/workflows/rolling-momentum.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pandas numpy requests yfinance
+      - name: Run rolling momentum analysis
+        run: python rolling_momentum_analysis.py
+      - name: Upload analysis outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rolling-momentum-results
+          path: outputs/
+          if-no-files-found: error
+          retention-days: 30
